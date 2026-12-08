@@ -1,0 +1,20 @@
+[
+    {
+        "Rank":1,
+        "Model":"Self-Training Linear SVM",
+        "Accuracy @ 0.50":0.9241238847,
+        "Precision @ 0.50":0.4185428393,
+        "Recall @ 0.50":0.7330230011,
+        "F1 @ 0.50":0.5328423567,
+        "ROC-AUC":0.9281667251,
+        "PR-AUC":0.6200009468,
+        "Selected Threshold":0.46,
+        "Precision @ Selected":0.3096726348,
+        "Recall @ Selected":0.8003833516,
+        "F1 @ Selected":0.4465663433,
+        "F2 @ Selected":0.6077681208,
+        "Recall Target Met":true,
+        "False Positives":6516,
+        "False Negatives":729
+    }
+]

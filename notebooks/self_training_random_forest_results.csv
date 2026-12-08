@@ -5,7 +5,7 @@ Recall,0.6402398401065956
 F1-score,0.5530404757337426
 ROC-AUC,0.9187355600969364
 PR-AUC,0.6006199462241101
-Training Time (seconds),120.97355484962463
-Evaluation Time (seconds),0.5485138893127441
+Training Time (seconds),63.346556425094604
+Evaluation Time (seconds),0.22564029693603516
 Pseudo-labels Generated,162702.0
 Remaining Unlabeled,82194.0
