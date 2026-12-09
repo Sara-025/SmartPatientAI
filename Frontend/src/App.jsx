@@ -17,6 +17,10 @@ export default function App() {
         </nav>
       </header>
       <main className="content">
+        <div className="card small-text" role="note">
+          Public educational demo: use fictional names and synthetic measurements only.
+          Do not enter real patient identifiers or medical records. Visitors share this demo database.
+        </div>
         <Routes>
           <Route path="/" element={<Dashboard />} />
           <Route path="/patients/new" element={<NewPatient />} />
