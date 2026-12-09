@@ -3,28 +3,25 @@ from datetime import timedelta
 
 import numpy as np
 from fastapi import APIRouter, Depends, Query
-from sqlalchemy import delete, func
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from .. import services
 from ..database import get_db
 from ..deps import get_predictor
 from ..ml.predictor import Predictor
-from ..models import Observation, Patient, utcnow
+from ..models import Patient, utcnow
 
 router = APIRouter(prefix="/demo", tags=["demo"])
-
 OXYGEN = ("none", "nasal", "mask", "hfnc", "niv")
 
 
 def _synthetic_patient(rng: np.random.Generator, index: int, now):
-    """Create a fictional patient trajectory with plausible, bounded values."""
     elevated = index % 5 in (0, 1)
-    age = int(rng.integers(45, 89) if elevated else rng.integers(18, 78))
     patient = Patient(
         name=f"Demo Patient {index:03d}",
         bed=f"D-{(index - 1) // 4 + 1}-{(index - 1) % 4 + 1:02d}",
-        age=age,
+        age=int(rng.integers(45, 89) if elevated else rng.integers(18, 78)),
         gender=str(rng.choice(["F", "M"])),
         comorbidity_index=int(rng.integers(2, 8) if elevated else rng.integers(0, 4)),
         admission_type=str(rng.choice(["ED", "Transfer", "Elective"], p=[0.55, 0.30, 0.15])),
@@ -63,19 +60,13 @@ def _trajectory(rng: np.random.Generator, elevated: bool):
 @router.post("/seed")
 def seed(
     n: int = Query(20, ge=1, le=100),
-    reset: bool = False,
     db: Session = Depends(get_db),
     p: Predictor = Depends(get_predictor),
 ):
-    """Add fictional records. Existing shared demo data is preserved by default."""
-    current = db.scalar(select_count := func.count(Patient.id).select())
-    if current and not reset:
-        return {"patients_created": 0, "existing_patients": int(current), "message": "Shared demo data already exists."}
-
-    if reset:
-        db.execute(delete(Observation))
-        db.execute(delete(Patient))
-        db.commit()
+    """Add fictional records once. Existing shared demo data is never erased."""
+    current = int(db.scalar(select(func.count(Patient.id))) or 0)
+    if current:
+        return {"patients_created": 0, "existing_patients": current, "message": "Shared demo data already exists."}
 
     rng = np.random.default_rng(20261209)
     now = utcnow()
