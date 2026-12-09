@@ -1,13 +1,16 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from .. import schemas, services
 from ..database import get_db
 from ..deps import get_predictor
 from ..ml.predictor import Predictor
-from ..models import Patient, utcnow
+from ..models import Observation, Patient, utcnow
 
 router = APIRouter(prefix="/patients", tags=["patients"])
+MAX_DEMO_PATIENTS = 200
+MAX_OBSERVATIONS_PER_PATIENT = 100
 
 
 def _get_or_404(db: Session, patient_id: int) -> Patient:
@@ -29,6 +32,10 @@ def list_patients(
 
 @router.post("", response_model=schemas.PatientSummary, status_code=201)
 def create_patient(body: schemas.PatientCreate, db: Session = Depends(get_db), p: Predictor = Depends(get_predictor)):
+    count = db.scalar(select(func.count()).select_from(Patient)) or 0
+    if count >= MAX_DEMO_PATIENTS:
+        raise HTTPException(409, f"The shared demo is limited to {MAX_DEMO_PATIENTS} patients. Delete a demo record first.")
+
     patient = Patient(
         name=body.name, bed=body.bed, age=body.age, gender=body.gender,
         comorbidity_index=body.comorbidity_index, admission_type=body.admission_type,
@@ -57,6 +64,9 @@ def get_patient(patient_id: int, db: Session = Depends(get_db), p: Predictor = D
 def add_observation(patient_id: int, body: schemas.ObservationIn, db: Session = Depends(get_db), p: Predictor = Depends(get_predictor)):
     """Record new vitals/labs; the risk score is computed and stored automatically."""
     patient = _get_or_404(db, patient_id)
+    count = db.scalar(select(func.count()).select_from(Observation).where(Observation.patient_id == patient_id)) or 0
+    if count >= MAX_OBSERVATIONS_PER_PATIENT:
+        raise HTTPException(409, f"A demo patient is limited to {MAX_OBSERVATIONS_PER_PATIENT} observations.")
     return services.add_observation(db, p, patient, body)
 
 

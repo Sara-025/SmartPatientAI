@@ -55,9 +55,9 @@ export default function Dashboard() {
           <p className="muted">Predicted risk of clinical deterioration within the next 12 hours. Auto-refreshes every 15 s.</p>
         </div>
         <div className="row gap">
-          <Link to="/patients/new" className="btn primary">+ Admit patient</Link>
+          <Link to="/patients/new" className="btn primary">+ Add demo patient</Link>
           <button className="btn" onClick={loadDemo} disabled={seeding}>
-            {seeding ? "Loading…" : "Load demo data"}
+            {seeding ? "Generating…" : "Generate synthetic demo data"}
           </button>
         </div>
       </div>
@@ -92,7 +92,7 @@ export default function Dashboard() {
 
       <div className="card">
         <div className="toolbar">
-          <input className="search" placeholder="Search name or bed…" value={search} onChange={(e) => setSearch(e.target.value)} />
+          <input className="search" placeholder="Search demo name or bed…" value={search} onChange={(e) => setSearch(e.target.value)} />
           <div className="chips">
             <button className={`chip ${level === "" ? "active" : ""}`} onClick={() => setLevel("")}>All</button>
             {LEVELS.map((l) => (
@@ -105,10 +105,10 @@ export default function Dashboard() {
 
         {empty ? (
           <div className="empty">
-            <h3>No patients yet</h3>
-            <p className="muted">Admit a patient manually, or load real trajectories sampled from the project dataset.</p>
+            <h3>No demo patients yet</h3>
+            <p className="muted">Generate fictional patient records to explore the dashboard and 12-hour risk predictions.</p>
             <button className="btn primary" onClick={loadDemo} disabled={seeding}>
-              {seeding ? "Loading…" : "Load demo data"}
+              {seeding ? "Generating…" : "Generate synthetic demo data"}
             </button>
           </div>
         ) : (
