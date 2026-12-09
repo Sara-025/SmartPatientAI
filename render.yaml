@@ -1,0 +1,23 @@
+databases:
+  - name: smartpatient-demo-db
+    plan: free
+    databaseName: smartpatient_demo
+    user: smartpatient_demo
+
+services:
+  - type: web
+    name: smartpatient-ai-demo
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: smartpatient-demo-db
+          property: connectionString
+      - key: MODERATE_CUTOFF
+        value: "0.30"
+      - key: CRITICAL_CUTOFF
+        value: "0.75"
