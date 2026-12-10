@@ -1,0 +1,12 @@
+**/node_modules
+**/.venv
+**/__pycache__
+**/*.py[cod]
+**/.env
+**/.ipynb_checkpoints
+data/
+notebooks/**/*.ipynb
+notebooks/SmartPatient_AI_Results/
+backend/smartpatient.db
+Frontend/dist/
+.git/
